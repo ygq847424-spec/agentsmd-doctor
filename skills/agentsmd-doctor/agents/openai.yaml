@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGENTS.md Doctor"
+  short_description: "Generate and check AGENTS.md files"
+  default_prompt: "Use $agentsmd-doctor to check this repository's AGENTS.md and suggest fixes."
