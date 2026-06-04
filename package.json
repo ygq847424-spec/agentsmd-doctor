@@ -1,0 +1,31 @@
+{
+  "name": "agentsmd-doctor",
+  "version": "0.1.0",
+  "description": "A tiny CLI that generates and checks AGENTS.md files for AI coding agents.",
+  "type": "module",
+  "bin": {
+    "agentsmd-doctor": "./bin/agentsmd-doctor.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "doctor": "node ./bin/agentsmd-doctor.js ."
+  },
+  "keywords": [
+    "agents.md",
+    "codex",
+    "ai-agents",
+    "cli",
+    "developer-tools"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
