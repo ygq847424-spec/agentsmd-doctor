@@ -1,26 +1,37 @@
 # agentsmd-doctor
 
-一个用于生成和检查 `AGENTS.md` 的小型命令行工具。
+`agentsmd-doctor` is a small CLI that checks whether a repository has a useful `AGENTS.md`.
 
-`AGENTS.md` 可以理解为“给 AI 编程助手看的 README”。Codex、Cursor、Copilot 等工具进入一个仓库时，可以通过它快速知道项目背景、安装命令、测试命令、改代码规则和安全边界。
+I built this because more repositories are being edited with AI coding agents, but many of them either do not have an `AGENTS.md` file or have one that is too vague to help. This tool gives the file a quick health check and can generate a reasonable first draft.
 
-English documentation is available below.
+中文说明在前，English notes are below.
 
 ## 中文说明
 
-### 这个项目是干什么的
+### 这是什么
 
-`agentsmd-doctor` 帮你检查一个仓库是否已经准备好给 AI coding agent 接手。
+`AGENTS.md` 可以理解成“给 AI 编程助手看的项目说明”。它告诉 Codex、Cursor、Copilot 这类工具：
 
-它可以：
+- 这个仓库是干什么的；
+- 安装、测试、构建命令怎么跑；
+- 改代码时要遵守什么边界；
+- 哪些操作不能随便做，比如提交密钥或执行危险 git 命令。
 
-- 生成一份实用的 `AGENTS.md`;
-- 检查现有 `AGENTS.md` 是否完整;
-- 发现明显占位符、缺失命令、缺失安全规则;
-- 检查疑似 API Key、token、password 等敏感信息;
-- 接入 GitHub Actions，让不合格的 `AGENTS.md` 在 CI 中失败。
+`agentsmd-doctor` 做两件事：
 
-### 快速使用
+- 检查现有 `AGENTS.md` 是否够用；
+- 在仓库还没有这个文件时，生成一份可以继续编辑的初稿。
+
+### 什么时候用
+
+适合这几种情况：
+
+- 你准备让 AI coding agent 接手一个仓库；
+- 你想给开源项目补一份 agent 说明；
+- 你想在 CI 里防止 `AGENTS.md` 变成空泛模板；
+- 你想快速看出说明里有没有 TODO、缺少命令、疑似密钥等问题。
+
+### 快速开始
 
 检查当前仓库：
 
@@ -28,14 +39,14 @@ English documentation is available below.
 npx agentsmd-doctor .
 ```
 
-如果 `AGENTS.md` 没问题，会看到：
+通过时会看到：
 
 ```text
 AGENTS.md looks good.
 Score: 100/100
 ```
 
-预览推荐内容，不写入文件：
+预览一份推荐内容：
 
 ```bash
 npx agentsmd-doctor . --generate
@@ -47,28 +58,17 @@ npx agentsmd-doctor . --generate
 npx agentsmd-doctor . --write
 ```
 
-覆盖已有文件：
+如果已有文件，并且你确认要覆盖：
 
 ```bash
 npx agentsmd-doctor . --write --force
 ```
 
-输出 JSON，适合 CI 或自动化：
+### 接入项目
 
-```bash
-npx agentsmd-doctor . --json --strict
-```
+一次性使用时，直接运行 `npx agentsmd-doctor . --generate` 或 `--write` 就够了。
 
-### 怎么接入项目
-
-一次性使用：
-
-```bash
-npx agentsmd-doctor . --generate
-npx agentsmd-doctor . --write
-```
-
-接入 `package.json`：
+如果想把它固定到项目里，可以在 `package.json` 加一个脚本：
 
 ```json
 {
@@ -78,13 +78,13 @@ npx agentsmd-doctor . --write
 }
 ```
 
-之后运行：
+然后运行：
 
 ```bash
 npm run agents
 ```
 
-接入 GitHub Actions，新建 `.github/workflows/agentsmd.yml`：
+GitHub Actions 示例：
 
 ```yaml
 name: AGENTS.md
@@ -106,7 +106,7 @@ jobs:
 
 `--strict` 会让 warning 也导致 CI 失败。不加 `--strict` 时，只有缺文件和 error 会失败。
 
-### 有问题时输出是什么
+### 有问题时会看到什么
 
 没有 `AGENTS.md`：
 
@@ -114,7 +114,7 @@ jobs:
 No AGENTS.md found. Run `agentsmd-doctor --generate` to preview one or `agentsmd-doctor --write` to create it.
 ```
 
-内容不够完整：
+说明不完整：
 
 ```text
 WARNING missing-commands: Add commands so coding agents know how to work in this repo.
@@ -129,7 +129,11 @@ ERROR possible-secret: AGENTS.md appears to contain a secret-like value.
 Score: 65/100
 ```
 
-JSON 输出示例：
+机器可读输出：
+
+```bash
+npx agentsmd-doctor . --json --strict
+```
 
 ```json
 {
@@ -145,78 +149,47 @@ JSON 输出示例：
 }
 ```
 
-### CLI 参数
-
-```text
-Usage: agentsmd-doctor [path] [options]
-
-Options:
-  --generate   Print a suggested AGENTS.md without writing it
-  --write      Create AGENTS.md in the target directory
-  --force      Allow --write to overwrite an existing AGENTS.md
-  --json       Print machine-readable output
-  --strict     Treat warnings as failures
-  -h, --help   Show this help
-```
-
 ### 内置 Skill
 
-这个仓库还包含一个 AI agent skill：
+这个仓库带了一个可给 AI agent 使用的 skill：
 
 ```text
 skills/agentsmd-doctor/SKILL.md
 ```
 
-它的作用是让 AI agent 在遇到“检查、生成、修复 AGENTS.md”这类任务时，知道应该运行 `agentsmd-doctor`，并正确解释输出结果。
-
-通用 skill 元数据在：
+通用元数据文件在：
 
 ```text
 skills/agentsmd-doctor/agents/skill.yaml
 ```
 
-安装到本地 Codex-style skill 目录：
+安装到本地 Codex-style skills 目录：
 
 ```powershell
 Copy-Item -Recurse .\skills\agentsmd-doctor $env:USERPROFILE\.codex\skills\agentsmd-doctor
-```
-
-### 本地开发
-
-```bash
-npm install
-npm test
-node ./bin/agentsmd-doctor.js . --generate
 ```
 
 ## English
 
 ### What It Does
 
-`agentsmd-doctor` is a tiny CLI for generating and checking `AGENTS.md` files.
+`agentsmd-doctor` checks and generates `AGENTS.md` files for repositories that are worked on by AI coding agents.
 
-`AGENTS.md` is a repository instruction file for AI coding agents such as Codex, Cursor, Copilot, and similar tools. It tells an agent what the project is, how to run checks, and what rules to follow before editing code.
+An `AGENTS.md` file gives tools like Codex, Cursor, Copilot, and similar agents the repo-specific context they need: project purpose, setup commands, verification steps, coding rules, and safety boundaries.
 
-This tool helps you:
+This CLI is intentionally small. It looks for the basics that make an agent handoff less brittle:
 
-- generate a practical first `AGENTS.md`;
-- check whether an existing `AGENTS.md` is useful enough;
-- detect missing commands, weak guidance, placeholders, and secret-like values;
-- fail CI when the file is missing, incomplete, or unsafe.
+- project context;
+- setup, test, build, or lint commands;
+- coding guidelines;
+- safety rules;
+- unresolved placeholders;
+- secret-like values.
 
 ### Quick Start
 
-Check the current repository:
-
 ```bash
 npx agentsmd-doctor .
-```
-
-If the repo has a good `AGENTS.md`, you will see:
-
-```text
-AGENTS.md looks good.
-Score: 100/100
 ```
 
 Preview a suggested file:
@@ -225,50 +198,19 @@ Preview a suggested file:
 npx agentsmd-doctor . --generate
 ```
 
-Write `AGENTS.md`:
+Write one:
 
 ```bash
 npx agentsmd-doctor . --write
 ```
 
-Overwrite an existing file:
-
-```bash
-npx agentsmd-doctor . --write --force
-```
-
-Use JSON output for automation:
+Use strict JSON output in CI:
 
 ```bash
 npx agentsmd-doctor . --json --strict
 ```
 
-### Connect It To A Project
-
-One-off use:
-
-```bash
-npx agentsmd-doctor . --generate
-npx agentsmd-doctor . --write
-```
-
-Add a `package.json` script:
-
-```json
-{
-  "scripts": {
-    "agents": "agentsmd-doctor . --strict"
-  }
-}
-```
-
-Then run:
-
-```bash
-npm run agents
-```
-
-Add a GitHub Actions workflow at `.github/workflows/agentsmd.yml`:
+### GitHub Actions
 
 ```yaml
 name: AGENTS.md
@@ -288,47 +230,6 @@ jobs:
       - run: npx agentsmd-doctor . --strict
 ```
 
-With `--strict`, warnings fail the workflow. Without `--strict`, only missing files and errors fail.
-
-### Output Examples
-
-Missing file:
-
-```text
-No AGENTS.md found. Run `agentsmd-doctor --generate` to preview one or `agentsmd-doctor --write` to create it.
-```
-
-Warnings:
-
-```text
-WARNING missing-commands: Add commands so coding agents know how to work in this repo.
-WARNING contains-placeholder: Remove unresolved placeholders from AGENTS.md.
-Score: 80/100
-```
-
-Serious error:
-
-```text
-ERROR possible-secret: AGENTS.md appears to contain a secret-like value.
-Score: 65/100
-```
-
-JSON output:
-
-```json
-{
-  "status": "fail",
-  "score": 65,
-  "findings": [
-    {
-      "level": "error",
-      "code": "possible-secret",
-      "message": "AGENTS.md appears to contain a secret-like value."
-    }
-  ]
-}
-```
-
 ### CLI Options
 
 ```text
@@ -341,28 +242,6 @@ Options:
   --json       Print machine-readable output
   --strict     Treat warnings as failures
   -h, --help   Show this help
-```
-
-### Included Skill
-
-This repo includes an AI agent skill:
-
-```text
-skills/agentsmd-doctor/SKILL.md
-```
-
-Use it when you want an AI agent to run `agentsmd-doctor`, interpret the results, and update `AGENTS.md` in a repository.
-
-Generic skill metadata lives at:
-
-```text
-skills/agentsmd-doctor/agents/skill.yaml
-```
-
-Install it into a local Codex-style skills folder:
-
-```powershell
-Copy-Item -Recurse .\skills\agentsmd-doctor $env:USERPROFILE\.codex\skills\agentsmd-doctor
 ```
 
 ### Local Development
